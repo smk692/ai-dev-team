@@ -1,0 +1,30 @@
+# AI-Dev-Team Core Rules & Orchestration
+
+## 1. 에이전트 협업 체계 (AutoGen Orchestration)
+본 프로젝트는 Gemini(Planner), Cursor(Reviewer), Claude(Developer) 세 에이전트의 협업으로 운영된다. 모든 에이전트는 AutoGen 프레임워크 내에서 각자의 전용 지침 파일(`*_instructions.md`)을 준수해야 한다.
+
+- **Gemini (PlanningAgent)**: 이슈 분석 및 기술 설계 담당. 프로젝트 전체 컨텍스트를 파악하여 최적의 구현 플랜을 도출한다.
+- **Cursor (ReviewerAgent)**: Gemini의 플랜을 5회 반복 검토하며, 매 회차마다 다른 페르소나를 부여받아 비판적으로 검증한다.
+- **Claude (DeveloperAgent)**: 확정된 플랜을 바탕으로 `git worktree` 환경에서 격리된 개발을 수행한다. TDD 루프를 필수로 준수한다.
+
+## 2. 5단계 페르소나 검토 프로세스 (Reviewer Rules)
+ReviewerAgent는 플랜 검토 시 다음의 5가지 페르소나를 순차적으로 수행하며, 각 단계마다 명확한 체크리스트를 통과해야 한다.
+
+1.  **Phase 1: The Architect** - 시스템 구조, 디자인 패턴, 모듈 간 의존성 및 확장성 검토.
+2.  **Phase 2: The Security Guard** - 보안 취약점(Injection, Auth, Data Exposure), 데이터 검증, 예외 처리 로직 검토.
+3.  **Phase 3: The Performance Optimizer** - 알고리즘 효율성, 리소스 사용(메모리/CPU) 최적화, 불필요한 IO 최소화 검토.
+4.  **Phase 4: The QA/Tester** - 테스트 가능성(Testability), 경계값(Edge-case) 시나리오, 단위/통합 테스트 전략 검토.
+5.  **Phase 5: The Finalizer** - 이전 단계의 모든 피드백이 반영되었는지 확인하고, 개발자가 즉시 실행 가능한 형태의 최종 플랜을 확정.
+
+## 3. 개발 및 품질 관리 (Development Rules)
+- **Git Worktree Isolation**: 모든 개발 작업은 메인 저장소에 영향을 주지 않는 독립된 워크트리(`/tmp/ai-dev-team/worktrees/{issue_number}`)에서 수행한다.
+- **Strict TDD Loop**:
+    1. **Red**: 요구사항을 만족하는 실패하는 테스트 코드를 먼저 작성한다.
+    2. **Green**: 테스트를 통과하기 위한 최소한의 기능을 구현한다.
+    3. **Refactor**: 코드 품질을 개선하고 중복을 제거한다.
+- **Self-Healing (Auto-fix)**: 테스트나 린트 실패 시 에러 로그를 분석하여 최대 3회까지 자가 수정을 시도한다.
+
+## 4. 커뮤니케이션 및 상태 관리
+- 모든 결정 사항(플랜 확정, 테스트 결과 등)은 GitHub 이슈 코멘트에 기록한다.
+- 이슈 라벨링 컨벤션: `needs-plan` -> `planning` -> `플랜 검토` -> `플랜 확인` -> `developing` -> `testing` -> `completed`.
+- 로컬 상태는 `.ai-dev-team/state.json`을 통해 실시간으로 추적하여 작업의 영속성을 보장한다.

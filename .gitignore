@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+pip-log.txt
+pip-delete-this-directory.txt
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Runtime data
+.ai-dev-team/
+*.log
+*.bak
+
+# Temporary files
+/tmp/
+*.tmp
+
+# Environment variables
+.env
+.env.local
+*.pem
+*.key
+
+# Project specific
+projects/*/repositories/*/worktrees/
+projects/*/repositories/*/state.json
+.ai-dev-team/global_state.json
+.ai-dev-team/scheduled_fixes.json
+.ai-dev-team/cache/
+.ai-dev-team/locks/
+.ai-dev-team/logs/
+
+# Test coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
